@@ -1,28 +1,24 @@
-# Stage 1: Build self-contained officecli binary
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
-WORKDIR /src
-COPY src/ ./src/
-RUN dotnet publish src/officecli/officecli.csproj \
-    -c Release \
-    -r linux-x64 \
-    --self-contained true \
-    -o /out
-
-# Stage 2: Minimal Node.js runtime
+# Fast Docker build: download the prebuilt self-contained officecli Linux x64 binary
+# instead of compiling .NET 10 with trimming on Render's low-memory free tier.
 FROM node:22-bookworm-slim
+
+ARG OFFICECLI_VERSION=v1.0.165
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates \
       curl \
       libicu72 \
       libssl3 \
     && rm -rf /var/lib/apt/lists/* \
+    && (curl -fsSL "https://github.com/iOfficeAI/OfficeCLI/releases/download/${OFFICECLI_VERSION}/officecli-linux-x64" -o /usr/local/bin/officecli \
+        || curl -fsSL "https://d.officecli.ai/releases/download/${OFFICECLI_VERSION}/officecli-linux-x64" -o /usr/local/bin/officecli) \
+    && chmod +x /usr/local/bin/officecli \
+    && /usr/local/bin/officecli --version \
     && useradd --create-home --shell /bin/bash appuser \
     && mkdir -p /data /app/web \
     && chown -R appuser:appuser /data /app
 
 WORKDIR /app
-COPY --from=builder /out/officecli /usr/local/bin/officecli
-RUN chmod +x /usr/local/bin/officecli
 COPY --chown=appuser:appuser web/ /app/web/
 
 ENV NODE_ENV=production \
