@@ -1,0 +1,16 @@
+# Build outputs
+**/bin/
+**/obj/
+out/
+publish/
+
+# Local web workspace data
+web/data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.user
+*.suo
+.vscode/
+.idea/

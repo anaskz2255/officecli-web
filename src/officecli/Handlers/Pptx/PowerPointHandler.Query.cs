@@ -1600,7 +1600,8 @@ public partial class PowerPointHandler
         // gate that matched no slide still returned everything. Resolve the
         // slide set with the shared attribute engine, then run the child
         // selector under each matching slide's index.
-        var predSlide = Regex.Match(selector ?? "", @"^\s*slide\[(?!\d+\])([^\]]+)\]\s*>\s*(.+)$", RegexOptions.IgnoreCase);
+        selector ??= "";
+        var predSlide = Regex.Match(selector, @"^\s*slide\[(?!\d+\])([^\]]+)\]\s*>\s*(.+)$", RegexOptions.IgnoreCase);
         if (predSlide.Success)
         {
             var slideExpr = Core.AttributeFilter.ParseExpr("slide[" + predSlide.Groups[1].Value + "]");

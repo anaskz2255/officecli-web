@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: officecli-web
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: OFFICECLI_WEB_DATA_DIR
+        value: /data
+      - key: OFFICECLI_WEB_TOKEN
+        generateValue: true

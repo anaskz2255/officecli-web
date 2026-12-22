@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Mobile-first web studio for creating, previewing, inspecting, and editing .docx, .xlsx, and .pptx documents with officecli." />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OfficeCLI" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>OfficeCLI Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <form id="auth-form" class="auth-card">
+      <div class="brand-mark auth-mark" aria-hidden="true">
+        <img src="/icon.svg" alt="" width="48" height="48" />
+      </div>
+      <h1 id="auth-title">OfficeCLI Studio</h1>
+      <p class="muted">Enter your workspace passcode to continue.</p>
+      <label class="field">
+        <span>Passcode</span>
+        <input id="auth-token-input" type="password" autocomplete="current-password" placeholder="Enter passcode" required />
+      </label>
+      <button id="auth-submit-btn" type="submit" class="btn btn-primary btn-block">Unlock Workspace</button>
+      <p id="auth-error" class="error-text hidden" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <img class="header-logo" src="/icon.svg" alt="" width="28" height="28" />
+        <div class="header-titles">
+          <h1 class="app-title">OfficeCLI</h1>
+          <span id="active-file-label" class="active-file-label">No file selected</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="version-badge" class="badge muted-badge">v—</span>
+        <button id="theme-toggle-btn" type="button" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+        </button>
+        <button id="logout-btn" type="button" class="icon-btn hidden" aria-label="Sign out" title="Sign out">
+          <span aria-hidden="true">🔒</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- FILES TAB -->
+      <section id="tab-files" class="tab-panel active" aria-labelledby="files-heading">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="files-heading">New Document</h2>
+          </div>
+          <form id="create-file-form" class="stack-sm">
+            <div class="create-row">
+              <label class="sr-only" for="new-file-name">File name</label>
+              <input id="new-file-name" type="text" placeholder="e.g. quarterly-report" autocomplete="off" />
+              <label class="sr-only" for="new-file-type">File type</label>
+              <select id="new-file-type">
+                <option value="docx">.docx</option>
+                <option value="xlsx">.xlsx</option>
+                <option value="pptx">.pptx</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button id="create-file-btn" type="submit" class="btn btn-primary">Create</button>
+              <label class="btn btn-secondary file-upload-label" for="upload-file-input">
+                Upload
+                <input id="upload-file-input" type="file" accept=".docx,.xlsx,.pptx" class="sr-only" />
+              </label>
+              <button id="refresh-files-btn" type="button" class="btn btn-ghost">Refresh</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Workspace Files</h2>
+            <span id="file-count" class="badge">0</span>
+          </div>
+          <div id="files-list" class="files-list" role="list">
+            <p class="empty-state">No documents yet. Create or upload a .docx, .xlsx, or .pptx file.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREVIEW TAB -->
+      <section id="tab-preview" class="tab-panel" aria-labelledby="preview-heading">
+        <div class="card preview-toolbar-card">
+          <div class="toolbar-row">
+            <h2 id="preview-heading" class="toolbar-title">Preview</h2>
+            <div class="chip-group">
+              <button id="preview-fit-btn" type="button" class="chip active" aria-pressed="true">Mobile Fit</button>
+              <button id="preview-reload-btn" type="button" class="chip">Reload</button>
+              <a id="preview-full-link" class="chip" href="#" target="_blank" rel="noopener noreferrer">Full Tab</a>
+              <a id="preview-download-link" class="chip" href="#" download>Download</a>
+            </div>
+          </div>
+        </div>
+        <div id="preview-empty" class="card empty-state">Select a file from the Files tab to preview it.</div>
+        <div id="preview-frame-wrap" class="preview-frame-wrap hidden">
+          <iframe id="preview-frame" title="Document preview" sandbox="allow-same-origin allow-scripts"></iframe>
+        </div>
+      </section>
+
+      <!-- INSPECT TAB -->
+      <section id="tab-inspect" class="tab-panel" aria-labelledby="inspect-heading">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="inspect-heading">Inspect</h2>
+            <button id="validate-btn" type="button" class="btn btn-secondary btn-sm">Validate</button>
+          </div>
+          <div class="chip-group wrap-chips" role="tablist" aria-label="View mode">
+            <button type="button" class="chip view-mode-chip active" data-mode="outline">Outline</button>
+            <button type="button" class="chip view-mode-chip" data-mode="stats">Stats</button>
+            <button type="button" class="chip view-mode-chip" data-mode="text">Text</button>
+            <button type="button" class="chip view-mode-chip" data-mode="issues">Issues</button>
+            <button type="button" class="chip view-mode-chip" data-mode="annotated">Annotated</button>
+          </div>
+          <form id="query-form" class="query-row">
+            <label class="sr-only" for="query-selector-input">Selector</label>
+            <input id="query-selector-input" type="text" placeholder="Selector (e.g. paragraph, shape, cell)" autocomplete="off" />
+            <button id="query-run-btn" type="submit" class="btn btn-primary btn-sm">Query</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 id="inspect-output-title">Output</h3>
+            <span id="inspect-status" class="badge muted-badge">Idle</span>
+          </div>
+          <pre id="inspect-output" class="code-output">Select a file to inspect its structure, stats, text, or validation issues.</pre>
+        </div>
+      </section>
+
+      <!-- EDIT TAB -->
+      <section id="tab-edit" class="tab-panel" aria-labelledby="edit-heading">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="edit-heading">Find &amp; Replace</h2>
+          </div>
+          <form id="replace-form" class="stack-sm">
+            <div class="equal-grid-2">
+              <label class="field">
+                <span>Find</span>
+                <input id="replace-find-input" type="text" placeholder="Old text" required />
+              </label>
+              <label class="field">
+                <span>Replace with</span>
+                <input id="replace-with-input" type="text" placeholder="New text" />
+              </label>
+            </div>
+            <p class="muted small-text" style="margin:0;">Tip: prefix with <code>r"..."</code> for regex matching.</p>
+            <button id="replace-submit-btn" type="submit" class="btn btn-primary">Replace All</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Quick Add Element</h2>
+          </div>
+          <form id="add-form" class="stack-sm">
+            <div class="equal-grid-2">
+              <label class="field">
+                <span>Parent path</span>
+                <input id="add-path-input" type="text" value="/body" placeholder="/body or /" required />
+              </label>
+              <label class="field">
+                <span>Element type</span>
+                <input id="add-type-input" type="text" value="paragraph" placeholder="paragraph, slide, shape" required />
+              </label>
+            </div>
+            <label class="field">
+              <span>Properties (one key=value per line)</span>
+              <textarea id="add-props-input" rows="3" placeholder="text=Hello from iPhone!&#10;style=Heading1"></textarea>
+            </label>
+            <button id="add-submit-btn" type="submit" class="btn btn-secondary">Add Element</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Edit Output</h3>
+            <span id="edit-status" class="badge muted-badge">Idle</span>
+          </div>
+          <pre id="edit-output" class="code-output">Changes you make will be summarized here.</pre>
+        </div>
+      </section>
+
+      <!-- CLI TAB -->
+      <section id="tab-cli" class="tab-panel" aria-labelledby="cli-heading">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="cli-heading">Safe CLI</h2>
+            <span class="badge muted-badge">Allowlisted</span>
+          </div>
+          <p class="muted small-text">
+            Run <code>officecli</code> commands safely in your workspace. Allowed: create, view, get, query, validate, add, set, replace, remove, dump, info, help, --version.
+          </p>
+          <div class="chip-group wrap-chips">
+            <button type="button" class="chip cli-preset" data-cmd="--version">--version</button>
+            <button type="button" class="chip cli-preset" data-cmd="help">help</button>
+            <button type="button" class="chip cli-preset" data-cmd="view {file} stats">stats</button>
+            <button type="button" class="chip cli-preset" data-cmd="validate {file} --json">validate</button>
+          </div>
+          <form id="cli-form" class="stack-sm">
+            <label class="sr-only" for="cli-command-input">Command</label>
+            <input id="cli-command-input" type="text" class="mono-input" placeholder="e.g. view report.docx outline" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <button id="cli-run-btn" type="submit" class="btn btn-primary">Run Command</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Output</h3>
+            <span id="cli-status" class="badge muted-badge">Idle</span>
+          </div>
+          <pre id="cli-output" class="code-output">Ready.</pre>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-tab="files" aria-current="page">
+        <span class="nav-icon" aria-hidden="true">📁</span>
+        <span class="nav-label">Files</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="preview">
+        <span class="nav-icon" aria-hidden="true">👁️</span>
+        <span class="nav-label">Preview</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="inspect">
+        <span class="nav-icon" aria-hidden="true">🔍</span>
+        <span class="nav-label">Inspect</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="edit">
+        <span class="nav-icon" aria-hidden="true">✏️</span>
+        <span class="nav-label">Edit</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="cli">
+        <span class="nav-icon" aria-hidden="true">⌘</span>
+        <span class="nav-label">CLI</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

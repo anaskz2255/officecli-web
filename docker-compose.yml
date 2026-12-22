@@ -1,0 +1,14 @@
+services:
+  officecli-web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - OFFICECLI_WEB_TOKEN=${OFFICECLI_WEB_TOKEN:-}
+      - OFFICECLI_WEB_DATA_DIR=/data
+    volumes:
+      - officecli_data:/data
+    restart: unless-stopped
+
+volumes:
+  officecli_data:

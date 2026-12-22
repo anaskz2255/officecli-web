@@ -688,7 +688,7 @@ static partial class CommandBuilder
             var node = System.Text.Json.Nodes.JsonNode.Parse(envelopeJson) as System.Text.Json.Nodes.JsonObject;
             if (node == null) return null;
             var warnings = node["warnings"] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray();
-            warnings.Add(new System.Text.Json.Nodes.JsonObject { ["message"] = message, ["code"] = code });
+            warnings.Add((System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject { ["message"] = message, ["code"] = code });
             node["warnings"] = warnings;
             return node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         }

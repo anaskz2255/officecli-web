@@ -1,0 +1,8 @@
+.git
+.gitignore
+web/data
+**/bin
+**/obj
+*.log
+.DS_Store
+node_modules

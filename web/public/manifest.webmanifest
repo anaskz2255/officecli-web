@@ -1,0 +1,17 @@
+{
+  "name": "OfficeCLI Studio",
+  "short_name": "OfficeCLI",
+  "description": "Create, preview, inspect, and edit Word, Excel, and PowerPoint files from your phone or desktop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0b6bcb",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
